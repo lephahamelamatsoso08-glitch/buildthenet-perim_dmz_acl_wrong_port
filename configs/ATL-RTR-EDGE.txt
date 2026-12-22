@@ -1,0 +1,34 @@
+Current configuration : 1842 bytes
+version 15.0
+service timestamps debug datetime msec
+service timestamps log datetime msec
+hostname ATL-RTR-EDGE
+ip nat inside source static 172.16.86.50 203.0.113.219
+ip nat inside source list 1 interface GigabitEthernet0/2 overload
+!
+interface Gi0/0
+ no shutdown
+ ip address 10.32.0.1 255.255.255.0
+ ip access-group 120 in
+ ip nat inside
+!
+interface Gi0/1
+ no shutdown
+ ip address 172.16.86.1 255.255.255.0
+ ip access-group 130 out
+ ip nat inside
+!
+interface Gi0/2
+ no shutdown
+ ip address 203.0.113.218 255.255.255.248
+ ip nat outside
+ip route 0.0.0.0 0.0.0.0 203.0.113.217
+access-list 1 permit 10.32.0.0 0.0.0.255
+access-list 120 permit tcp 10.32.0.0 0.0.0.255 any eq 80
+access-list 120 permit tcp 10.32.0.0 0.0.0.255 any eq 443
+access-list 120 permit udp 10.32.0.0 0.0.0.255 any eq 53
+access-list 120 permit icmp 10.32.0.0 0.0.0.255 any
+access-list 130 permit tcp any host 172.16.86.50 eq 443
+access-list 130 permit icmp any host 172.16.86.50
+access-list 130 deny ip any any
+end
